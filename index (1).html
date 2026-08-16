@@ -1,0 +1,1078 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SIGNAL — Trend Intelligence for Creators</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap');
+
+:root{
+  --ink:#0D1220;
+  --ink-2:#141B30;
+  --ink-3:#1B2440;
+  --hairline:#2A3350;
+  --paper:#ECEEF5;
+  --muted:#8891AC;
+  --muted-2:#5C6588;
+  --signal:#FFB020;
+  --signal-dim:#8A6524;
+  --current:#4FD8D0;
+  --current-dim:#2C6A66;
+}
+
+*{margin:0;padding:0;box-sizing:border-box;}
+
+body{
+  background:var(--ink);
+  color:var(--paper);
+  font-family:'Inter',sans-serif;
+  min-height:100vh;
+  -webkit-font-smoothing:antialiased;
+}
+
+::selection{background:var(--signal);color:var(--ink);}
+
+.mono{font-family:'JetBrains Mono',monospace;}
+
+/* ---------- Header ---------- */
+header{
+  border-bottom:1px solid var(--hairline);
+  padding:20px 28px;
+  display:flex;
+  align-items:baseline;
+  justify-content:space-between;
+  flex-wrap:wrap;
+  gap:8px;
+}
+.brand{
+  display:flex;
+  align-items:baseline;
+  gap:12px;
+}
+.brand-mark{
+  font-family:'Space Grotesk',sans-serif;
+  font-weight:700;
+  font-size:22px;
+  letter-spacing:0.02em;
+}
+.brand-mark span{color:var(--signal);}
+.brand-tag{
+  font-size:12.5px;
+  color:var(--muted);
+  font-weight:400;
+}
+.header-meta{
+  font-family:'JetBrains Mono',monospace;
+  font-size:11.5px;
+  color:var(--muted-2);
+  display:flex;
+  gap:18px;
+}
+.header-meta .dot{color:var(--signal);}
+
+/* ---------- Layout ---------- */
+.board{
+  display:grid;
+  grid-template-columns:1.15fr 1.3fr 1.3fr 1.25fr;
+  min-height:calc(100vh - 73px);
+}
+@media (max-width:1100px){
+  .board{grid-template-columns:1fr;}
+  .panel{border-right:none !important;border-bottom:1px solid var(--hairline);}
+}
+
+.panel{
+  border-right:1px solid var(--hairline);
+  padding:22px 20px 28px;
+  display:flex;
+  flex-direction:column;
+  min-height:0;
+}
+.panel:last-child{border-right:none;}
+
+.eyebrow{
+  font-family:'JetBrains Mono',monospace;
+  font-size:11px;
+  letter-spacing:0.08em;
+  color:var(--signal);
+  margin-bottom:6px;
+  display:flex;
+  align-items:center;
+  gap:8px;
+}
+.eyebrow .num{color:var(--muted-2);}
+
+.panel-title{
+  font-family:'Space Grotesk',sans-serif;
+  font-weight:600;
+  font-size:17px;
+  margin-bottom:4px;
+}
+.panel-sub{
+  font-size:12.5px;
+  color:var(--muted);
+  margin-bottom:16px;
+  line-height:1.4;
+}
+
+/* ---------- Search ---------- */
+.search-wrap{position:relative;margin-bottom:14px;}
+.search-input{
+  width:100%;
+  background:var(--ink-2);
+  border:1px solid var(--hairline);
+  color:var(--paper);
+  font-family:'Inter',sans-serif;
+  font-size:13.5px;
+  padding:10px 12px;
+  border-radius:6px;
+  outline:none;
+  transition:border-color .15s;
+}
+.search-input:focus{border-color:var(--current);}
+.search-input::placeholder{color:var(--muted-2);}
+
+.autocomplete{
+  position:absolute;
+  top:calc(100% + 4px);
+  left:0;right:0;
+  background:var(--ink-3);
+  border:1px solid var(--hairline);
+  border-radius:6px;
+  overflow:hidden;
+  z-index:10;
+  display:none;
+  max-height:220px;
+  overflow-y:auto;
+}
+.autocomplete.open{display:block;}
+.ac-item{
+  padding:9px 12px;
+  font-size:13px;
+  cursor:pointer;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  border-bottom:1px solid var(--hairline);
+}
+.ac-item:last-child{border-bottom:none;}
+.ac-item:hover, .ac-item.active{background:rgba(79,216,208,0.08);}
+.ac-item .ac-growth{color:var(--signal);font-family:'JetBrains Mono',monospace;font-size:11.5px;}
+
+/* ---------- List items / ticker chip ---------- */
+.list{
+  display:flex;
+  flex-direction:column;
+  gap:1px;
+  overflow-y:auto;
+  flex:1;
+}
+.item{
+  display:flex;
+  align-items:center;
+  gap:10px;
+  padding:10px 4px;
+  border-bottom:1px solid var(--hairline);
+  cursor:pointer;
+  transition:background .12s;
+}
+.item:hover{background:rgba(255,255,255,0.02);}
+.item:last-child{border-bottom:none;}
+
+.rank{
+  font-family:'JetBrains Mono',monospace;
+  font-size:11px;
+  color:var(--muted-2);
+  width:20px;
+  flex-shrink:0;
+}
+.item-body{flex:1;min-width:0;}
+.item-title{
+  font-size:13.5px;
+  line-height:1.35;
+  color:var(--paper);
+}
+.item-type{
+  font-size:9.5px;
+  font-family:'JetBrains Mono',monospace;
+  letter-spacing:0.06em;
+  color:var(--muted-2);
+  text-transform:uppercase;
+}
+.item-angle{
+  font-size:11.5px;
+  color:var(--muted);
+  margin-top:2px;
+  line-height:1.35;
+}
+
+.ticker{
+  display:flex;
+  align-items:center;
+  gap:6px;
+  flex-shrink:0;
+}
+.spark{display:block;}
+.spark path{fill:none;stroke:var(--signal);stroke-width:1.6;}
+.growth-val{
+  font-family:'JetBrains Mono',monospace;
+  font-size:12px;
+  color:var(--signal);
+  font-weight:500;
+  min-width:44px;
+  text-align:right;
+}
+
+.section-divider{
+  font-size:10px;
+  font-family:'JetBrains Mono',monospace;
+  color:var(--muted-2);
+  letter-spacing:0.08em;
+  padding:10px 4px 6px;
+  border-bottom:1px solid var(--hairline);
+  margin-bottom:2px;
+}
+
+.empty-state{
+  color:var(--muted);
+  font-size:12.5px;
+  line-height:1.5;
+  padding:14px 4px;
+  border:1px dashed var(--hairline);
+  border-radius:6px;
+  margin-top:4px;
+}
+
+.save-btn{
+  background:none;
+  border:1px solid var(--hairline);
+  color:var(--muted);
+  font-size:14px;
+  width:26px;height:26px;
+  border-radius:5px;
+  flex-shrink:0;
+  cursor:pointer;
+  display:flex;align-items:center;justify-content:center;
+  transition:all .15s;
+}
+.save-btn:hover{border-color:var(--current);color:var(--current);}
+.save-btn.liked{border-color:var(--signal);color:var(--signal);background:rgba(255,176,32,0.08);}
+
+.breadcrumb{
+  font-size:11.5px;
+  color:var(--current);
+  font-family:'JetBrains Mono',monospace;
+  margin-bottom:10px;
+  cursor:pointer;
+}
+.breadcrumb:hover{text-decoration:underline;}
+
+/* ---------- Panel 4 : Planner ---------- */
+.planner-field{margin-bottom:14px;}
+.planner-label{
+  font-size:11px;
+  font-family:'JetBrains Mono',monospace;
+  color:var(--muted);
+  letter-spacing:0.05em;
+  margin-bottom:6px;
+  display:block;
+}
+.select-pill, .planner-select{
+  width:100%;
+  background:var(--ink-2);
+  border:1px solid var(--hairline);
+  color:var(--paper);
+  font-family:'Inter',sans-serif;
+  font-size:13px;
+  padding:9px 10px;
+  border-radius:6px;
+  outline:none;
+}
+.chips{
+  display:flex;
+  flex-wrap:wrap;
+  gap:6px;
+  margin-top:8px;
+  min-height:26px;
+}
+.chip{
+  background:var(--ink-3);
+  border:1px solid var(--hairline);
+  color:var(--paper);
+  font-size:11.5px;
+  padding:5px 8px 5px 10px;
+  border-radius:14px;
+  display:flex;
+  align-items:center;
+  gap:6px;
+}
+.chip button{
+  background:none;border:none;color:var(--muted-2);cursor:pointer;font-size:13px;line-height:1;
+}
+.chip button:hover{color:var(--signal);}
+.chip-empty{
+  font-size:11.5px;
+  color:var(--muted-2);
+  font-style:italic;
+}
+
+.generate-btn{
+  width:100%;
+  background:var(--signal);
+  color:var(--ink);
+  border:none;
+  font-family:'Space Grotesk',sans-serif;
+  font-weight:600;
+  font-size:13.5px;
+  padding:11px;
+  border-radius:6px;
+  cursor:pointer;
+  margin-top:6px;
+  transition:opacity .15s;
+}
+.generate-btn:hover{opacity:0.88;}
+
+.plan-output{
+  margin-top:18px;
+  border-top:1px solid var(--hairline);
+  padding-top:16px;
+  flex:1;
+  overflow-y:auto;
+}
+.plan-intro{
+  font-size:12.5px;
+  color:var(--muted);
+  margin-bottom:14px;
+  line-height:1.5;
+}
+.plan-day{
+  margin-bottom:14px;
+  padding-bottom:14px;
+  border-bottom:1px solid var(--hairline);
+}
+.plan-day:last-child{border-bottom:none;}
+.plan-day-label{
+  font-family:'JetBrains Mono',monospace;
+  font-size:10.5px;
+  color:var(--current);
+  letter-spacing:0.06em;
+  margin-bottom:5px;
+}
+.plan-format{
+  font-family:'Space Grotesk',sans-serif;
+  font-size:13.5px;
+  font-weight:600;
+  margin-bottom:3px;
+}
+.plan-idea{
+  font-size:12px;
+  color:var(--muted);
+  margin-bottom:6px;
+  font-style:italic;
+}
+.plan-steps{
+  font-size:12px;
+  color:var(--paper);
+  line-height:1.6;
+  padding-left:14px;
+}
+.plan-tip{
+  margin-top:8px;
+  font-size:11.5px;
+  color:var(--signal);
+  padding:8px 10px;
+  background:rgba(255,176,32,0.06);
+  border-left:2px solid var(--signal);
+  border-radius:3px;
+}
+
+/* scrollbar */
+::-webkit-scrollbar{width:6px;}
+::-webkit-scrollbar-track{background:transparent;}
+::-webkit-scrollbar-thumb{background:var(--hairline);border-radius:3px;}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    <div class="brand-mark">SIGNAL<span>.</span></div>
+    <div class="brand-tag">trend intelligence for creators who don't have a research team</div>
+  </div>
+  <div class="header-meta">
+    <span><span class="dot">●</span> WEEK 33 · 2026</span>
+    <span id="clock-tag">LIVE MOCK DATA</span>
+  </div>
+</header>
+
+<div class="board">
+
+  <!-- PANEL 1 — TOP 20 TRENDING -->
+  <div class="panel">
+    <div class="eyebrow"><span class="num">01</span> DISCOVER</div>
+    <div class="panel-title">Trending this week</div>
+    <div class="panel-sub">Top 20 across every niche, ranked by search-volume growth vs last week.</div>
+    <div class="list" id="trending-list"></div>
+  </div>
+
+  <!-- PANEL 2 — NICHE SEARCH -->
+  <div class="panel">
+    <div class="eyebrow"><span class="num">02</span> NARROW</div>
+    <div class="panel-title">Search a niche</div>
+    <div class="panel-sub">e.g. Football, Tech &amp; AI — see what's trending inside it right now.</div>
+    <div class="search-wrap">
+      <input class="search-input" id="niche-input" placeholder="Search a niche..." autocomplete="off">
+      <div class="autocomplete" id="niche-ac"></div>
+    </div>
+    <div id="niche-results"></div>
+  </div>
+
+  <!-- PANEL 3 — TOPIC SEARCH -->
+  <div class="panel">
+    <div class="eyebrow"><span class="num">03</span> FOCUS</div>
+    <div class="panel-title">Search a topic</div>
+    <div class="panel-sub">e.g. World Cup Transfer News — get specific content ideas, ready to use.</div>
+    <div class="search-wrap">
+      <input class="search-input" id="topic-input" placeholder="Search a topic..." autocomplete="off">
+      <div class="autocomplete" id="topic-ac"></div>
+    </div>
+    <div id="topic-results"></div>
+  </div>
+
+  <!-- PANEL 4 — PLANNER -->
+  <div class="panel">
+    <div class="eyebrow"><span class="num">04</span> ACT</div>
+    <div class="panel-title">Your weekly plan</div>
+    <div class="panel-sub">Pick a niche, tell us your time, and we'll turn saved ideas into a plan.</div>
+
+    <div class="planner-field">
+      <label class="planner-label">NICHE</label>
+      <select class="planner-select" id="plan-niche"></select>
+    </div>
+
+    <div class="planner-field">
+      <label class="planner-label">TIME AVAILABLE THIS WEEK</label>
+      <select class="planner-select" id="plan-time">
+        <option value="low">2–3 hours</option>
+        <option value="mid" selected>5–6 hours</option>
+        <option value="high">8+ hours</option>
+      </select>
+    </div>
+
+    <div class="planner-field">
+      <label class="planner-label">SAVED IDEAS <span id="liked-count" class="mono" style="color:var(--muted-2)"></span></label>
+      <div class="chips" id="liked-chips"><span class="chip-empty">Tap the ✚ on any idea in panel 3 to save it here.</span></div>
+    </div>
+
+    <button class="generate-btn" id="generate-btn">Generate my plan →</button>
+
+    <div class="plan-output" id="plan-output"></div>
+  </div>
+
+</div>
+
+<script>
+/* ============ MOCK DATABASE ============ */
+const DB = {
+  niches: [
+    { id:'football', name:'Football', growth:38, topics:[
+      { id:'wc-transfers', name:'World Cup Transfer News', growth:91, ideas:[
+        {t:'Young stars who took the World Cup by storm', g:120, a:'Profile the breakout players nobody had on their radar in June.'},
+        {t:'Transfer fees that shocked the market this window', g:76, a:'Rank the deals that made scouts and fans do a double take.'},
+        {t:'Clubs quietly building a title-winning squad', g:54, a:'Spotlight the under-the-radar rebuild everyone will talk about in May.'},
+        {t:'Players whose stock exploded after one tournament', g:98, a:'Before/after: obscure name to household name in three weeks.'},
+        {t:'Why this transfer window broke every record', g:63, a:'Break down the spending numbers in plain, shareable terms.'}
+      ]},
+      { id:'tactics', name:'Tactical Trends', growth:44, ideas:[
+        {t:'The false nine is back — here\'s why', g:58, a:'Explain the tactical throwback using one iconic recent match.'},
+        {t:'Low block vs high press: which wins big games', g:41, a:'A head-to-head breakdown creators can turn into a debate video.'},
+        {t:'One formation every top club is copying', g:87, a:'Trace how a single system spread across the league in a season.'},
+        {t:'Set-piece routines nobody\'s talking about', g:33, a:'Diagram the corner routine that\'s quietly winning games.'},
+        {t:'How data is rewriting football tactics', g:70, a:'Translate one analytics stat into a story fans actually care about.'}
+      ]},
+      { id:'rivalries', name:'Player Rivalries', growth:67, ideas:[
+        {t:'The rivalry reigniting a whole generation of fans', g:112, a:'Frame it as a passed-down feud, not just a fixture.'},
+        {t:'Two managers, one grudge match', g:45, a:'Build tension around the touchline story, not just the scoreline.'},
+        {t:'Teammates turned rivals after one transfer', g:29, a:'The friendship-to-rivalry arc always performs well as a narrative.'},
+        {t:'The comeback nobody saw coming', g:84, a:'Recap the turnaround with a countdown-style structure.'},
+        {t:'Why this rivalry outlasted both careers', g:38, a:'A legacy angle for a slower, more reflective long-form piece.'}
+      ]},
+      { id:'academies', name:'Youth Academies & Wonderkids', growth:55, ideas:[
+        {t:'16-year-olds already linked to Europe\'s biggest clubs', g:143, a:'A rapid-fire list format — high curiosity, low production time.'},
+        {t:'The academy producing more talent than anyone else', g:61, a:'Explain what one youth system is doing differently.'},
+        {t:'Wonderkids who flopped — and why', g:27, a:'A cautionary-tale angle that tends to spark long comment threads.'},
+        {t:'Scouting reports leaking before official announcements', g:52, a:'Cover the rumor mill itself as the story.'},
+        {t:'How one academy changed its whole philosophy', g:34, a:'A behind-the-scenes explainer for the football-nerd audience.'}
+      ]},
+      { id:'ownership', name:'Football Business & Ownership', growth:30, ideas:[
+        {t:'The takeover that\'s splitting fanbases', g:71, a:'Present both sides — this format thrives on disagreement in comments.'},
+        {t:'Clubs turning into media companies', g:48, a:'Explain the business shift in creator-friendly terms.'},
+        {t:'Sponsorship deals bigger than some countries\' GDP', g:22, a:'A big-number hook with simple visual comparisons.'},
+        {t:'Why fan-owned clubs are having a moment', g:39, a:'A trend piece on an alternative ownership model gaining traction.'},
+        {t:'The financial fair play case everyone\'s watching', g:19, a:'Simplify a complex ruling into a 60-second explainer.'}
+      ]},
+      { id:'matchday', name:'Match-Day Culture', growth:26, ideas:[
+        {t:'Fan chants going viral for the wrong reasons', g:65, a:'Cover the controversy with context, not just outrage.'},
+        {t:'Away-day traditions dying out — or evolving', g:18, a:'A nostalgic, community-driven angle for loyal fans.'},
+        {t:'The atmosphere ranking every fan disagrees with', g:42, a:'Rank stadiums to bait friendly comment-section arguments.'},
+        {t:'Stadium redesigns fans actually love', g:24, a:'A visual-first piece — strong for carousel or short-form.'},
+        {t:'Why tifo culture is exploding online', g:55, a:'Show the artistry behind fan displays as a standalone story.'}
+      ]},
+      { id:'womens', name:'Women\'s Football Rising', growth:88, ideas:[
+        {t:'Attendance records broken again this month', g:134, a:'Lead with the number — it undersells itself if buried.'},
+        {t:'The breakout star every scout is chasing', g:96, a:'A rising-star profile timed to peak search interest.'},
+        {t:'Pay-gap conversations creators can\'t ignore', g:47, a:'Handle with nuance — pairs well with a data visual.'},
+        {t:'Clubs finally investing seriously — who\'s leading', g:62, a:'A ranked breakdown of real investment, not just PR.'},
+        {t:'Crossover stars becoming mainstream household names', g:79, a:'The "you\'ve seen them even if you don\'t watch football" angle.'}
+      ]}
+    ]},
+
+    { id:'finance', name:'Personal Finance', growth:52, topics:[
+      { id:'side-hustles', name:'Side Hustles & Passive Income', growth:74, ideas:[
+        {t:'Side hustles that quietly turned into full incomes', g:132, a:'Real numbers, real timelines — specificity is what makes this work.'},
+        {t:'The passive income myth nobody corrects', g:58, a:'A myth-bust angle that builds trust with a skeptical audience.'},
+        {t:'Apps paying people to do almost nothing', g:41, a:'A listicle format, but be upfront about realistic payouts.'},
+        {t:'Why "passive" income always needs active work first', g:66, a:'Reframe the hype with an honest, credibility-building take.'},
+        {t:'Creators who replaced their salary in under a year', g:91, a:'A case-study format — show the actual math, not just the outcome.'}
+      ]},
+      { id:'investing', name:'Investing for Beginners', growth:60, ideas:[
+        {t:'Index funds explained without the jargon', g:49, a:'A true-beginner explainer using one relatable analogy.'},
+        {t:'The investing mistake almost everyone makes at 20', g:87, a:'A confession-style hook performs well here.'},
+        {t:'Why "time in the market" keeps winning arguments', g:33, a:'Use a simple chart to make the point visually, not just verbally.'},
+        {t:'Fractional shares changing who gets to invest', g:55, a:'An access-and-equity angle for a younger audience.'},
+        {t:'The first $1,000 — where it should actually go', g:71, a:'A concrete, step-by-step format that\'s highly saveable.'}
+      ]},
+      { id:'debt', name:'Debt & Credit Scores', growth:43, ideas:[
+        {t:'Credit score myths finally getting debunked', g:68, a:'A rapid myth-vs-fact format works well short-form.'},
+        {t:'The debt snowball vs avalanche debate, settled', g:29, a:'Use real numbers to show which actually saves more.'},
+        {t:'Why your score can drop for no clear reason', g:52, a:'A relatable frustration hook with a genuinely useful payoff.'},
+        {t:'Student loan changes nobody explained simply', g:77, a:'Timely, high-search-intent — worth moving fast on.'},
+        {t:'Credit card tricks that actually save money', g:36, a:'Keep it specific — vague tips underperform here.'}
+      ]},
+      { id:'budgeting', name:'Budgeting Trends', growth:38, ideas:[
+        {t:'Cash-stuffing making a comeback with Gen Z', g:95, a:'A visual, tactile trend — strong fit for short-form demo.'},
+        {t:'Zero-based budgeting for people who hate spreadsheets', g:44, a:'Position it as the low-effort alternative it actually is.'},
+        {t:'The "loud budgeting" trend explained', g:103, a:'Explain the cultural shift, not just the method.'},
+        {t:'Subscription audits people are filming for content', g:51, a:'A relatable, on-camera format that doubles as useful content.'},
+        {t:'Why budgeting apps are losing to paper again', g:22, a:'A contrarian trend piece with a nostalgic hook.'}
+      ]},
+      { id:'career', name:'Career & Salary Negotiation', growth:47, ideas:[
+        {t:'Salary transparency posts going viral again', g:89, a:'Use anonymized ranges — specificity without overexposure.'},
+        {t:'The negotiation script that actually works', g:62, a:'A direct, usable script format performs extremely well.'},
+        {t:'Why job-hopping still beats loyalty raises', g:34, a:'Back the claim with a simple comparison chart.'},
+        {t:'Red flags in an offer letter, explained', g:40, a:'A checklist format that\'s highly shareable.'},
+        {t:'What recruiters won\'t tell you about pay bands', g:57, a:'An insider-knowledge framing builds strong curiosity.'}
+      ]},
+      { id:'realestate', name:'Real Estate & Housing', growth:31, ideas:[
+        {t:'First-time buyer myths costing people thousands', g:46, a:'A myth-bust format with concrete dollar amounts.'},
+        {t:'House-hacking explained for total beginners', g:68, a:'A step-by-step explainer for a genuinely novel-feeling strategy.'},
+        {t:'Why rent-vs-buy math changed this year', g:25, a:'Pair with a simple visual comparing the two paths.'},
+        {t:'The hidden costs nobody budgets for', g:39, a:'A checklist format that saves viewers real money.'},
+        {t:'Co-buying with friends — smart or risky', g:53, a:'A balanced take that invites strong opinions in comments.'}
+      ]},
+      { id:'fire', name:'Financial Independence / FIRE', growth:35, ideas:[
+        {t:'The FIRE number nobody calculates right', g:48, a:'Walk through the actual formula, not just the concept.'},
+        {t:'Lean FIRE vs Fat FIRE, explained simply', g:30, a:'A side-by-side comparison format works cleanly here.'},
+        {t:'People who retired at 35 — what they actually do now', g:82, a:'A day-in-the-life angle humanizes an abstract goal.'},
+        {t:'Coast FIRE for people who don\'t want extremes', g:44, a:'Position it as the realistic middle path.'},
+        {t:'Why FIRE communities are shifting their whole message', g:21, a:'A trend-within-a-trend piece for the deeply engaged audience.'}
+      ]}
+    ]},
+
+    { id:'fitness', name:'Fitness & Wellness', growth:45, topics:[
+      { id:'home-workouts', name:'Home Workout Trends', growth:58, ideas:[
+        {t:'15-minute routines outperforming hour-long gym sessions', g:97, a:'Show the full routine on-screen — completeness drives saves.'},
+        {t:'Why "exercise snacking" is trending everywhere', g:71, a:'Explain the science in one sentence, then show three examples.'},
+        {t:'Equipment-free routines going viral this week', g:44, a:'Lower the barrier to entry — that\'s the whole appeal.'},
+        {t:'The workout format every creator is copying', g:60, a:'Name the format explicitly — it adds searchability.'},
+        {t:'Apartment-friendly training nobody talks about', g:33, a:'A quiet, low-impact angle underserved by most fitness content.'}
+      ]},
+      { id:'recovery', name:'Recovery & Sleep', growth:39, ideas:[
+        {t:'Sleep-tracking data creators are obsessed with', g:55, a:'Use a real data screenshot as the hook visual.'},
+        {t:'Cold exposure trends, explained without hype', g:42, a:'A skeptical, grounded take stands out in a hype-heavy space.'},
+        {t:'Why recovery days outperform extra training days', g:28, a:'A permission-giving angle that resonates with over-trainers.'},
+        {t:'The sleep myth even trainers still repeat', g:67, a:'A credibility-building myth-bust for a fitness-savvy audience.'},
+        {t:'Wearables that changed how people train', g:36, a:'A product-led piece — keep it genuinely useful, not just a review.'}
+      ]},
+      { id:'nutrition', name:'Nutrition Myths', growth:50, ideas:[
+        {t:'Protein trends getting louder — and messier', g:88, a:'Cut through the noise with one clear, sourced takeaway.'},
+        {t:'The meal-timing debate creators keep reviving', g:41, a:'Present both sides, then give your grounded opinion.'},
+        {t:'Why "clean eating" language is being called out', g:63, a:'A culturally aware angle — handle with care and nuance.'},
+        {t:'Supplement claims finally getting fact-checked', g:47, a:'A fact-check format builds long-term trust with viewers.'},
+        {t:'Grocery hauls people trust more than diet plans', g:34, a:'Show, don\'t tell — let the cart speak for itself.'}
+      ]},
+      { id:'mindset', name:'Mental Health & Mindset', growth:62, ideas:[
+        {t:'Burnout content resonating harder than ever', g:104, a:'Lead with honesty, not advice — that\'s what\'s connecting right now.'},
+        {t:'The mindset reframe every creator is quoting', g:58, a:'Attribute the idea, then apply it to a concrete situation.'},
+        {t:'Therapy-speak entering everyday conversation', g:73, a:'Explain a term simply, without over-clinicalizing it.'},
+        {t:'Why "rest is productive" became a movement', g:49, a:'A cultural-shift explainer, not a personal claim.'},
+        {t:'Journaling formats people actually stick with', g:31, a:'Show the format on-screen — this is a highly visual topic.'}
+      ]},
+      { id:'running', name:'Running & Endurance Culture', growth:41, ideas:[
+        {t:'Run clubs becoming the new social scene', g:92, a:'A community angle — film a real group if possible.'},
+        {t:'Couch-to-5K creators blowing up right now', g:54, a:'Document a real journey rather than giving generic advice.'},
+        {t:'Marathon training myths runners keep repeating', g:29, a:'A myth-bust for the more experienced running audience.'},
+        {t:'Why "slow running" is suddenly trending', g:46, a:'Explain the counter-intuitive science in one simple line.'},
+        {t:'Gear reviews outperforming training advice', g:24, a:'An honest, unsponsored review format builds trust fast.'}
+      ]},
+      { id:'strength', name:'Strength Training for Beginners', growth:48, ideas:[
+        {t:'Why beginners are skipping cardio for lifting', g:66, a:'A trend explainer backed by one clear reason.'},
+        {t:'Form-check content getting massive engagement', g:51, a:'Invite viewers to submit their own form for feedback.'},
+        {t:'Progressive overload explained simply', g:38, a:'One core concept, one clear visual, one takeaway.'},
+        {t:'Women lifting heavy — the trend reshaping gyms', g:79, a:'A cultural-shift piece with real gym footage if possible.'},
+        {t:'Home gym builds on a tiny budget', g:43, a:'A budget breakdown format — specific numbers perform best.'}
+      ]},
+      { id:'rituals', name:'Wellness Routines & Rituals', growth:34, ideas:[
+        {t:'Morning routine videos still dominating watch time', g:61, a:'Keep it real — overly aspirational routines underperform now.'},
+        {t:'Why "that girl" aesthetic content keeps evolving', g:45, a:'Track how the trend has shifted, not just what it is.'},
+        {t:'Cold-plunge routines going mainstream', g:37, a:'A first-person reaction format works well here.'},
+        {t:'Digital detox challenges creators are trying', g:28, a:'Document the attempt honestly, including the hard parts.'},
+        {t:'Self-care rebranding as discipline, not indulgence', g:52, a:'A reframe piece that fits a more grounded wellness mood.'}
+      ]}
+    ]},
+
+    { id:'beauty', name:'Beauty & Skincare', growth:49, topics:[
+      { id:'skinfluencer', name:'Skinfluencer Product Trends', growth:65, ideas:[
+        {t:'The ingredient every dermatologist is suddenly discussing', g:108, a:'Name the ingredient in the hook — it\'s the search driver.'},
+        {t:'Dupes outperforming luxury brands in views', g:72, a:'A side-by-side comparison with honest pros and cons.'},
+        {t:'Why "skin cycling" still hasn\'t slowed down', g:46, a:'Explain the routine visually with a simple weekly graphic.'},
+        {t:'Products going viral before they even launch', g:90, a:'Cover the hype itself as the story, pre-release.'},
+        {t:'Ingredient-mixing mistakes creators keep warning about', g:38, a:'A cautionary format that builds real credibility.'}
+      ]},
+      { id:'makeup', name:'Makeup Techniques', growth:42, ideas:[
+        {t:'The blush placement trend taking over feeds', g:77, a:'A quick tutorial format — show, don\'t just tell.'},
+        {t:'Editorial looks getting a everyday-wearable remix', g:33, a:'A before/after transformation performs very well here.'},
+        {t:'Why "clean girl makeup" won\'t fade out', g:55, a:'A trend-longevity angle for a saturated aesthetic.'},
+        {t:'Color theory content outperforming tutorials', g:41, a:'Teach the "why," not just the "how."'},
+        {t:'One product, five looks — the format creators love', g:26, a:'A high-value, highly saveable multi-look format.'}
+      ]},
+      { id:'haircare', name:'Hair Care & Styling', growth:36, ideas:[
+        {t:'Scalp care becoming its own content category', g:63, a:'Treat it as a distinct routine, separate from general hair care.'},
+        {t:'Heatless styling trends going viral again', g:49, a:'A tutorial format with a clear before/after payoff.'},
+        {t:'Why "hair cycling" borrowed skincare\'s playbook', g:71, a:'Explain the crossover trend for a skincare-savvy audience.'},
+        {t:'Curl routines getting record engagement', g:30, a:'Community-specific content performs well with a clear niche.'},
+        {t:'Damage-repair myths finally being debunked', g:22, a:'A myth-bust format that builds long-term trust.'}
+      ]},
+      { id:'clean-beauty', name:'Sustainable & Clean Beauty', growth:31, ideas:[
+        {t:'Refillable packaging brands winning loyalty fast', g:44, a:'A brand-spotlight format tied to a values-driven audience.'},
+        {t:'Greenwashing call-outs going viral', g:58, a:'Handle carefully — cite sources, avoid unverified claims.'},
+        {t:'Why "clean beauty" claims are under more scrutiny', g:39, a:'An explainer on the term itself, not just individual brands.'},
+        {t:'Zero-waste routines creators are documenting', g:27, a:'A day-in-the-life format showing the routine in practice.'},
+        {t:'Ingredient transparency demands reshaping brands', g:33, a:'A trend piece on the industry shift, not one single product.'}
+      ]},
+      { id:'antiaging', name:'Anti-Aging & Prevention', growth:53, ideas:[
+        {t:'Gen Z starting retinol earlier than ever', g:96, a:'A generational-shift angle with a balanced, careful tone.'},
+        {t:'Prevention content outperforming correction content', g:61, a:'Explain the shift in framing, not just the products.'},
+        {t:'The ingredient debate dermatologists keep having', g:44, a:'Present both expert viewpoints fairly.'},
+        {t:'In-office treatments explained for beginners', g:37, a:'A no-hype explainer for a curious, cautious audience.'},
+        {t:'Why "preventative Botox" videos won\'t stop trending', g:68, a:'Cover the trend and the debate around it together.'}
+      ]},
+      { id:'fragrance', name:'Fragrance Culture', growth:40, ideas:[
+        {t:'Fragrance layering content exploding this month', g:74, a:'A simple demo format — show the combination, not just describe it.'},
+        {t:'Niche perfume brands going mainstream overnight', g:51, a:'A discovery-format piece introducing lesser-known brands.'},
+        {t:'Why scent reviews are outperforming makeup reviews', g:35, a:'A trend explainer on shifting content consumption habits.'},
+        {t:'Signature scent culture making a comeback', g:29, a:'A nostalgic framing pairs well with personal storytelling.'},
+        {t:'Dupe fragrances sparking brand lawsuits — and views', g:45, a:'Cover the controversy with balanced, careful framing.'}
+      ]},
+      { id:'nails', name:'Nail Art & Trends', growth:37, ideas:[
+        {t:'Minimalist nail art dominating over maximalist looks', g:59, a:'A visual trend-comparison format, strong for carousel.'},
+        {t:'DIY press-ons outperforming salon content', g:42, a:'A budget-and-accessibility angle with a clear tutorial.'},
+        {t:'The nail shape everyone\'s suddenly asking for', g:34, a:'Name the shape directly — it\'s a strong search term.'},
+        {t:'Nail health content getting surprisingly serious', g:25, a:'An educational angle underserved in a mostly aesthetic niche.'},
+        {t:'Seasonal nail trends breaking early this year', g:48, a:'A timely piece — move fast before the season peaks.'}
+      ]}
+    ]},
+
+    { id:'tech', name:'Tech & AI', growth:71, topics:[
+      { id:'ai-tools', name:'AI Tools for Creators', growth:98, ideas:[
+        {t:'AI editing tools cutting production time in half', g:156, a:'Show a real before/after time comparison on screen.'},
+        {t:'The AI tool creators are quietly all using now', g:121, a:'An insider-knowledge framing drives strong curiosity.'},
+        {t:'Why "AI slop" backlash is reshaping content strategy', g:84, a:'Cover the cultural pushback, not just the tools themselves.'},
+        {t:'Free AI tools outperforming paid alternatives', g:67, a:'A comparison format with honest, specific trade-offs.'},
+        {t:'AI voice cloning sparking a new ethics debate', g:92, a:'Present the debate fairly — this is a genuinely contested topic.'}
+      ]},
+      { id:'big-tech', name:'Big Tech Product Launches', growth:55, ideas:[
+        {t:'The feature nobody expected in this update', g:79, a:'Move fast — launch-window content has a short peak.'},
+        {t:'Why this launch split reviewers down the middle', g:48, a:'Summarize both camps of opinion, then give your own take.'},
+        {t:'Leaks that turned out more accurate than official news', g:61, a:'A behind-the-scenes angle on the rumor mill itself.'},
+        {t:'The upgrade most people are actually skipping', g:33, a:'A contrarian, money-saving angle stands out from hype content.'},
+        {t:'Hardware reveals breaking engagement records', g:70, a:'Cover the reaction and numbers, not just the product.'}
+      ]},
+      { id:'startups', name:'Startup & Founder Stories', growth:46, ideas:[
+        {t:'The founder story every creator is retelling', g:88, a:'Add your own take rather than just repeating the story.'},
+        {t:'Startups going viral before they even ship', g:52, a:'Cover the pre-launch hype cycle as its own phenomenon.'},
+        {t:'Why failure stories are outperforming success stories', g:64, a:'Lean into the honesty — audiences are fatigued by highlight reels.'},
+        {t:'Bootstrapped vs VC-backed — the debate creators love', g:37, a:'A structured pros/cons format invites strong opinions.'},
+        {t:'The pitch deck breakdown format going viral', g:41, a:'Walk through a real (public) deck slide by slide.'}
+      ]},
+      { id:'cybersecurity', name:'Cybersecurity & Privacy', growth:33, ideas:[
+        {t:'Data breaches creators are explaining in plain terms', g:57, a:'Translate the technical details into what viewers should actually do.'},
+        {t:'Privacy settings nobody checks — until now', g:29, a:'A practical checklist format with immediate viewer value.'},
+        {t:'The scam format spreading faster than platforms can block', g:74, a:'A public-service angle — clear, specific, and fast to publish.'},
+        {t:'Why VPN content keeps resurging', g:24, a:'An honest explainer, not a sponsor-driven pitch.'},
+        {t:'Password habits security experts still see everywhere', g:31, a:'A myth-bust format grounded in real, current examples.'}
+      ]},
+      { id:'gadgets', name:'Gadget Reviews', growth:39, ideas:[
+        {t:'The budget gadget outperforming flagship reviews', g:62, a:'An underdog framing performs better than another flagship review.'},
+        {t:'Unboxing formats getting a creative overhaul', g:35, a:'Focus on the format innovation itself as the hook.'},
+        {t:'Why "a week with" reviews beat first impressions', g:47, a:'A longer-term honesty angle builds more trust than day-one hype.'},
+        {t:'Accessories quietly outselling the main product', g:28, a:'A surprising-data hook for a usually low-interest category.'},
+        {t:'Teardown videos pulling in surprising numbers', g:40, a:'A behind-the-hardware angle for the more technical audience.'}
+      ]},
+      { id:'future-work', name:'Future of Work & AI Jobs', growth:62, ideas:[
+        {t:'Jobs creators say AI can\'t touch — yet', g:95, a:'A reassuring but honest framing resonates with an anxious audience.'},
+        {t:'The skill everyone\'s rushing to learn right now', g:71, a:'Name the specific skill — vague advice underperforms here.'},
+        {t:'Why "AI-proof career" content keeps trending', g:58, a:'Cover the trend itself, with a grounded, non-alarmist take.'},
+        {t:'Remote work debates reigniting across platforms', g:34, a:'Present multiple perspectives on a genuinely divisive topic.'},
+        {t:'Freelancers adapting fastest to the shift', g:49, a:'A case-study format with real, specific examples.'}
+      ]},
+      { id:'nocode', name:'Coding & No-Code Trends', growth:44, ideas:[
+        {t:'No-code building full apps in a weekend', g:83, a:'Show the actual build process, sped up, as proof.'},
+        {t:'Vibe-coding content creators can\'t stop making', g:130, a:'Document a real build session — process content performs well.'},
+        {t:'Why beginners are skipping tutorials for build-in-public', g:56, a:'A cultural-shift piece on how people are learning to code now.'},
+        {t:'The coding bootcamp debate getting louder again', g:31, a:'Present both sides fairly — this audience has strong opinions.'},
+        {t:'Open-source tools quietly going mainstream', g:45, a:'A discovery-format piece spotlighting an underused tool.'}
+      ]}
+    ]}
+  ]
+};
+
+/* ============ PLANNER TEMPLATES ============ */
+const FORMATS = {
+  football: [
+    {name:'Talking-Head Reaction', steps:['Hook (0:00–0:05): open on the single most surprising stat.','Take: give your honest, specific opinion — not a summary.','CTA: end on a direct question to drive comments.']},
+    {name:'Stat-Breakdown Carousel', steps:['Slide 1: the headline stat as the hook.','Slides 2–4: supporting numbers, one per slide.','Slide 5: your takeaway + a save-worthy CTA.']},
+    {name:'Quick-Take Short', steps:['0–3s: state the bold claim on screen.','3–20s: one visual proof point.','20–30s: one-line CTA to comment their take.']}
+  ],
+  finance: [
+    {name:'Explainer Breakdown', steps:['Hook: name the myth or misconception directly.','Body: 3-step plain-language explanation.','Close: one concrete action viewers can take this week.']},
+    {name:'Numbers Carousel', steps:['Slide 1: the big number as the hook.','Slides 2–4: break the number down step by step.','Slide 5: what to actually do with this info this week.']},
+    {name:'Story-Driven Short', steps:['Hook: "I did X, here\'s what happened."','Body: the specific numbers and timeline.','Close: the one lesson worth saving.']}
+  ],
+  fitness: [
+    {name:'Follow-Along Demo', steps:['Warm-up cue in the first 5 seconds.','3 key moves, each with one clear form cue.','Cooldown + CTA to save for later.']},
+    {name:'Progress Carousel', steps:['Slide 1: the claim or result as the hook.','Slides 2–4: the routine or timeline that got there.','Slide 5: results + an honest disclaimer.']},
+    {name:'Myth-Bust Short', steps:['State the common myth directly.','Give the quick, accurate correction.','End with one actionable fix viewers can try today.']}
+  ],
+  beauty: [
+    {name:'Get-Ready-With-Me', steps:['Hook: show the final look/result first.','Step-by-step application, one product per beat.','Reveal + full product list on screen.']},
+    {name:'Dupe Comparison Carousel', steps:['Slide 1: the hero (expensive) product.','Slides 2–3: dupes with prices side by side.','Slide 4: your honest verdict.']},
+    {name:'First-Impressions Short', steps:['Unbox or apply live, unscripted.','Give your honest, immediate reaction.','Close with a simple rating.']}
+  ],
+  tech: [
+    {name:'Tool Walkthrough', steps:['Hook: the exact problem this tool solves.','3-step demo showing it in action.','Close: where to get it + one honest limitation.']},
+    {name:'Comparison Carousel', steps:['Slide 1: frame the matchup clearly.','Slides 2–4: compare on 3 concrete criteria.','Slide 5: your verdict.']},
+    {name:'Hot-Take Short', steps:['State your bold take on the launch/tool.','Give 2 specific reasons why.','Invite disagreement directly in the CTA.']}
+  ]
+};
+const TIPS = {
+  football: 'Post within 2 hours of the match or news breaking — that\'s where peak search volume lives.',
+  finance: 'Put a specific number in the title. "$1,000" consistently outperforms "more money."',
+  fitness: 'Show the first rep on screen within 3 seconds, or the algorithm buries the rest.',
+  beauty: 'Lead with the result, not the routine — show the payoff in the very first frame.',
+  tech: 'Publish within 24 hours of a launch or leak. Tech trend windows close fast.'
+};
+
+/* ============ STATE ============ */
+let likedIdeas = []; // {id, title, niche, topicName, growth}
+let selectedNicheId = null;
+
+/* ============ HELPERS ============ */
+function sparkSVG(seed){
+  // deterministic-looking mini sparkline based on growth seed
+  const pts = [];
+  let v = 8 + (seed % 5);
+  for(let i=0;i<6;i++){
+    v = v + (((seed*(i+3)) % 7) - 2);
+    v = Math.max(2, Math.min(16, v));
+    pts.push(v);
+  }
+  const w=36,h=18;
+  const step = w/(pts.length-1);
+  const path = pts.map((p,i)=>`${i===0?'M':'L'}${(i*step).toFixed(1)},${(h-p).toFixed(1)}`).join(' ');
+  return `<svg class="spark" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}"><path d="${path}"/></svg>`;
+}
+
+function flattenAll(){
+  const out = [];
+  DB.niches.forEach(n=>{
+    out.push({id:'n-'+n.id, title:n.name, type:'NICHE', growth:n.growth, niche:n.name});
+    n.topics.forEach(t=>{
+      out.push({id:'t-'+t.id, title:t.name, type:'TOPIC', growth:t.growth, niche:n.name});
+      t.ideas.forEach((idea,i)=>{
+        out.push({id:'i-'+t.id+'-'+i, title:idea.t, type:'IDEA', growth:idea.g, niche:n.name});
+      });
+    });
+  });
+  return out;
+}
+
+/* ============ PANEL 1: TRENDING ============ */
+function renderTrending(){
+  const top20 = flattenAll().sort((a,b)=>b.growth-a.growth).slice(0,20);
+  const list = document.getElementById('trending-list');
+  list.innerHTML = top20.map((it,i)=>`
+    <div class="item">
+      <span class="rank">${String(i+1).padStart(2,'0')}</span>
+      <div class="item-body">
+        <div class="item-title">${it.title}</div>
+        <div class="item-type">${it.type} · ${it.niche}</div>
+      </div>
+      <div class="ticker">
+        ${sparkSVG(it.growth)}
+        <span class="growth-val">+${it.growth}%</span>
+      </div>
+    </div>
+  `).join('');
+}
+
+/* ============ PANEL 2: NICHE SEARCH ============ */
+const nicheInput = document.getElementById('niche-input');
+const nicheAC = document.getElementById('niche-ac');
+const nicheResults = document.getElementById('niche-results');
+
+function showNicheEmpty(){
+  nicheResults.innerHTML = `<div class="empty-state">Try: Football, Personal Finance, Fitness &amp; Wellness, Beauty &amp; Skincare, or Tech &amp; AI.</div>`;
+}
+showNicheEmpty();
+
+nicheInput.addEventListener('input', ()=>{
+  const q = nicheInput.value.trim().toLowerCase();
+  if(!q){ nicheAC.classList.remove('open'); return; }
+  const matches = DB.niches.filter(n=>n.name.toLowerCase().includes(q));
+  if(matches.length===0){ nicheAC.classList.remove('open'); return; }
+  nicheAC.innerHTML = matches.map(n=>`<div class="ac-item" data-id="${n.id}"><span>${n.name}</span><span class="ac-growth">+${n.growth}%</span></div>`).join('');
+  nicheAC.classList.add('open');
+});
+nicheInput.addEventListener('focus', ()=>{ if(nicheInput.value.trim()) nicheAC.classList.add('open'); });
+document.addEventListener('click', (e)=>{
+  if(!nicheAC.contains(e.target) && e.target!==nicheInput) nicheAC.classList.remove('open');
+});
+nicheAC.addEventListener('click', (e)=>{
+  const item = e.target.closest('.ac-item');
+  if(!item) return;
+  selectNiche(item.dataset.id);
+});
+
+function selectNiche(id){
+  const niche = DB.niches.find(n=>n.id===id);
+  if(!niche) return;
+  selectedNicheId = id;
+  nicheInput.value = niche.name;
+  nicheAC.classList.remove('open');
+  const sorted = [...niche.topics].sort((a,b)=>b.growth-a.growth).slice(0,10);
+  nicheResults.innerHTML = `
+    <div class="section-divider">TOP ${sorted.length} TOPICS IN ${niche.name.toUpperCase()}</div>
+    <div class="list">
+      ${sorted.map((t,i)=>`
+        <div class="item" data-topic="${t.id}">
+          <span class="rank">${String(i+1).padStart(2,'0')}</span>
+          <div class="item-body">
+            <div class="item-title">${t.name}</div>
+            <div class="item-type">TOPIC</div>
+          </div>
+          <div class="ticker">${sparkSVG(t.growth)}<span class="growth-val">+${t.growth}%</span></div>
+        </div>
+      `).join('')}
+    </div>
+  `;
+  nicheResults.querySelectorAll('[data-topic]').forEach(el=>{
+    el.addEventListener('click', ()=>{
+      const t = niche.topics.find(x=>x.id===el.dataset.topic);
+      topicInput.value = t.name;
+      selectTopic(t.id, niche.id);
+    });
+  });
+  // refresh planner niche selector default
+  planNicheSelect.value = id;
+}
+
+/* ============ PANEL 3: TOPIC SEARCH ============ */
+const topicInput = document.getElementById('topic-input');
+const topicAC = document.getElementById('topic-ac');
+const topicResults = document.getElementById('topic-results');
+
+function allTopicsFlat(){
+  const out = [];
+  DB.niches.forEach(n=>n.topics.forEach(t=>out.push({...t, nicheId:n.id, nicheName:n.name})));
+  return out;
+}
+
+function showTopicEmpty(){
+  topicResults.innerHTML = `<div class="empty-state">Try: "World Cup Transfer News", "AI Tools for Creators", or search any niche in panel 2 first to narrow results.</div>`;
+}
+showTopicEmpty();
+
+topicInput.addEventListener('input', ()=>{
+  const q = topicInput.value.trim().toLowerCase();
+  if(!q){ topicAC.classList.remove('open'); return; }
+  let pool = allTopicsFlat();
+  if(selectedNicheId) pool = pool.filter(t=>t.nicheId===selectedNicheId).concat(pool.filter(t=>t.nicheId!==selectedNicheId));
+  const matches = pool.filter(t=>t.name.toLowerCase().includes(q)).slice(0,8);
+  if(matches.length===0){ topicAC.classList.remove('open'); return; }
+  topicAC.innerHTML = matches.map(t=>`<div class="ac-item" data-topic="${t.id}" data-niche="${t.nicheId}"><span>${t.name} <span style="color:var(--muted-2)">· ${t.nicheName}</span></span><span class="ac-growth">+${t.growth}%</span></div>`).join('');
+  topicAC.classList.add('open');
+});
+topicInput.addEventListener('focus', ()=>{ if(topicInput.value.trim()) topicAC.classList.add('open'); });
+document.addEventListener('click', (e)=>{
+  if(!topicAC.contains(e.target) && e.target!==topicInput) topicAC.classList.remove('open');
+});
+topicAC.addEventListener('click', (e)=>{
+  const item = e.target.closest('.ac-item');
+  if(!item) return;
+  selectTopic(item.dataset.topic, item.dataset.niche);
+});
+
+function selectTopic(topicId, nicheId){
+  const niche = DB.niches.find(n=>n.id===nicheId);
+  const topic = niche.topics.find(t=>t.id===topicId);
+  topicInput.value = topic.name;
+  topicAC.classList.remove('open');
+  topicResults.innerHTML = `
+    <div class="breadcrumb" id="topic-back">← ${niche.name}</div>
+    <div class="section-divider">${topic.ideas.length} IDEAS FOR "${topic.name.toUpperCase()}"</div>
+    <div class="list">
+      ${topic.ideas.map((idea,i)=>{
+        const ideaId = 'i-'+topic.id+'-'+i;
+        const liked = likedIdeas.some(l=>l.id===ideaId);
+        return `
+        <div class="item">
+          <span class="rank">${String(i+1).padStart(2,'0')}</span>
+          <div class="item-body">
+            <div class="item-title">${idea.t}</div>
+            <div class="item-angle">${idea.a}</div>
+          </div>
+          <div class="ticker">
+            ${sparkSVG(idea.g)}
+            <span class="growth-val">+${idea.g}%</span>
+          </div>
+          <button class="save-btn ${liked?'liked':''}" data-idea="${ideaId}" data-niche="${nicheId}" data-topic="${topic.name}" data-title="${idea.t.replace(/"/g,'&quot;')}" data-growth="${idea.g}" title="Save idea">${liked?'✓':'✚'}</button>
+        </div>`;
+      }).join('')}
+    </div>
+  `;
+  document.getElementById('topic-back').addEventListener('click', ()=>{
+    if(selectedNicheId) selectNiche(selectedNicheId);
+    topicInput.value=''; showTopicEmpty();
+  });
+  topicResults.querySelectorAll('.save-btn').forEach(btn=>{
+    btn.addEventListener('click', ()=>toggleLike(btn));
+  });
+}
+
+function toggleLike(btn){
+  const id = btn.dataset.idea;
+  const idx = likedIdeas.findIndex(l=>l.id===id);
+  if(idx>-1){
+    likedIdeas.splice(idx,1);
+    btn.classList.remove('liked');
+    btn.textContent='✚';
+  } else {
+    likedIdeas.push({id, title:btn.dataset.title, nicheId:btn.dataset.niche, topicName:btn.dataset.topic, growth:Number(btn.dataset.growth)});
+    btn.classList.add('liked');
+    btn.textContent='✓';
+    planNicheSelect.value = btn.dataset.niche;
+  }
+  renderLikedChips();
+}
+
+/* ============ PANEL 4: PLANNER ============ */
+const planNicheSelect = document.getElementById('plan-niche');
+planNicheSelect.innerHTML = DB.niches.map(n=>`<option value="${n.id}">${n.name}</option>`).join('');
+
+const likedChipsEl = document.getElementById('liked-chips');
+const likedCountEl = document.getElementById('liked-count');
+
+function renderLikedChips(){
+  if(likedIdeas.length===0){
+    likedChipsEl.innerHTML = `<span class="chip-empty">Tap the ✚ on any idea in panel 3 to save it here.</span>`;
+    likedCountEl.textContent = '';
+    return;
+  }
+  likedCountEl.textContent = `(${likedIdeas.length})`;
+  likedChipsEl.innerHTML = likedIdeas.map(l=>`
+    <span class="chip">${l.title.length>28? l.title.slice(0,28)+'…' : l.title}<button data-remove="${l.id}">×</button></span>
+  `).join('');
+  likedChipsEl.querySelectorAll('[data-remove]').forEach(b=>{
+    b.addEventListener('click', ()=>{
+      likedIdeas = likedIdeas.filter(l=>l.id!==b.dataset.remove);
+      renderLikedChips();
+      document.querySelectorAll(`.save-btn[data-idea="${b.dataset.remove}"]`).forEach(btn=>{btn.classList.remove('liked'); btn.textContent='✚';});
+    });
+  });
+}
+
+function topIdeaForNiche(nicheId, excludeIds=[]){
+  const niche = DB.niches.find(n=>n.id===nicheId);
+  let all = [];
+  niche.topics.forEach(t=>t.ideas.forEach((idea,i)=>{
+    const id='i-'+t.id+'-'+i;
+    if(!excludeIds.includes(id)) all.push({id, title:idea.t, growth:idea.g, topicName:t.name});
+  }));
+  all.sort((a,b)=>b.growth-a.growth);
+  return all[0];
+}
+
+document.getElementById('generate-btn').addEventListener('click', ()=>{
+  const nicheId = planNicheSelect.value;
+  const niche = DB.niches.find(n=>n.id===nicheId);
+  const time = document.getElementById('plan-time').value;
+  const formats = FORMATS[nicheId];
+  const tip = TIPS[nicheId];
+
+  let ownIdeas = likedIdeas.filter(l=>l.nicheId===nicheId);
+  let usingFallback = false;
+  if(ownIdeas.length===0){
+    usingFallback = true;
+    const top = topIdeaForNiche(nicheId);
+    ownIdeas = [{id:top.id, title:top.title, growth:top.growth, topicName:top.topicName}];
+  }
+
+  let planIdeas = [];
+  let dayLabels = [];
+  if(time==='low'){
+    planIdeas = ownIdeas.slice(0,1);
+    dayLabels = ['DAY 1–2'];
+  } else if(time==='mid'){
+    planIdeas = ownIdeas.slice(0,2);
+    if(planIdeas.length<2 && !usingFallback){
+      const extra = topIdeaForNiche(nicheId, planIdeas.map(p=>p.id));
+      if(extra) planIdeas.push({id:extra.id, title:extra.title, growth:extra.growth, topicName:extra.topicName});
+    }
+    dayLabels = ['DAY 1–2','DAY 3–4'];
+  } else {
+    planIdeas = ownIdeas.slice(0,3);
+    const excludeIds = planIdeas.map(p=>p.id);
+    const stretch = topIdeaForNiche(nicheId, excludeIds);
+    if(stretch) planIdeas.push({id:stretch.id, title:stretch.title, growth:stretch.growth, topicName:stretch.topicName, stretch:true});
+    dayLabels = ['DAY 1–2','DAY 3–4','DAY 5–6','DAY 7 (STRETCH)'];
+  }
+
+  const output = document.getElementById('plan-output');
+  const introText = usingFallback
+    ? `You haven't saved any ${niche.name} ideas yet — here's a plan built around what's trending in ${niche.name} right now. Save ideas from panel 3 next time for a fully personalized plan.`
+    : `Built from ${ownIdeas.length} idea${ownIdeas.length>1?'s':''} you saved, sized to your ${time==='low'?'2–3':time==='mid'?'5–6':'8+'} hours this week.`;
+
+  output.innerHTML = `
+    <div class="plan-intro">${introText}</div>
+    ${planIdeas.map((idea,i)=>{
+      const format = formats[i % formats.length];
+      return `
+      <div class="plan-day">
+        <div class="plan-day-label">${dayLabels[i] || 'DAY '+(i+1)}${idea.stretch ? ' · BONUS PICK':''}</div>
+        <div class="plan-format">${format.name}</div>
+        <div class="plan-idea">"${idea.title}" ${idea.topicName ? '— '+idea.topicName : ''}</div>
+        <ul class="plan-steps">${format.steps.map(s=>`<li>${s}</li>`).join('')}</ul>
+      </div>`;
+    }).join('')}
+    <div class="plan-tip">💡 ${tip}</div>
+  `;
+});
+
+/* ============ INIT ============ */
+renderTrending();
+renderLikedChips();
+</script>
+</body>
+</html>
